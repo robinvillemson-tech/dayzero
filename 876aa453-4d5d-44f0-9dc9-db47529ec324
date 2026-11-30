@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06050a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DAYZERO" />
+  <title>DAYZERO — Daily Macro, Vitamin & Mineral Reader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d0a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23a855f7' stroke-width='5'/%3E%3Cpath d='M32 16v16l10 6' fill='none' stroke='%23e879f9' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230d0a14'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23a855f7' stroke-width='12'/%3E%3Cpath d='M90 48v42l28 16' fill='none' stroke='%23e879f9' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #06050a;
+      --bg-panel: #0d0a14;
+      --bg-tile: #140f20;
+      --bg-tile-hover: #1b142b;
+      --border-subtle: #241a38;
+      --border-active: #3c2b5e;
+      --accent-purple: #a855f7;
+      --accent-fuchsia: #e879f9;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(168, 85, 247, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(232, 121, 249, 0.08), transparent 65%);
+      color: #f3effa;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-mono-num {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .tile {
+      background: var(--bg-tile);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .tile:hover {
+      background: var(--bg-tile-hover);
+      border-color: var(--border-active);
+    }
+
+    .hero-cal-card {
+      background: linear-gradient(135deg, #160e26 0%, #0d0a14 55%, #1a0f2e 100%);
+      border: 1px solid #352354;
+      box-shadow: 0 12px 36px -12px rgba(168, 85, 247, 0.22);
+    }
+
+    .progress-track {
+      background: #1a1329;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill-cal {
+      background: linear-gradient(90deg, #9333ea 0%, #a855f7 50%, #e879f9 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-fill-micro {
+      background: linear-gradient(90deg, #7e22ce 0%, #a855f7 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .progress-fill-micro.complete {
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #9333ea 0%, #a855f7 100%);
+      color: #ffffff;
+      border: 1px solid #c084fc44;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: #140f20;
+      border: 1px solid #291d40;
+      color: #d8ccf0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #1d152e;
+      border-color: #45316b;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06050a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b1f42;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-[#1a1229] border border-[#a855f7]/50 text-sm text-[#f3effa] shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-[#a855f7]"></span>
+      <span id="toast-text">Saved</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6">
+
+    <!-- Top Header -->
+    <header class="panel p-4 sm:p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9333ea] to-[#e879f9] p-[1px]">
+            <div class="w-full h-full rounded-[11px] bg-[#0d0a14] flex items-center justify-center">
+              <svg class="w-5 h-5 text-[#c084fc]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3.5 2" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">DAYZERO</h1>
+              <span id="today-date-badge" class="font-mono-num text-[11px] px-2 py-0.5 rounded-md bg-[#181126] border border-[#2f214a] text-[#c084fc]">2026-01-01</span>
+            </div>
+            <p class="text-xs text-[#9b8bb8] mt-0.5">
+              Auto-wipes at <span class="text-[#d8ccf0] font-medium">00:00</span> ·
+              <span id="midnight-countdown" class="font-mono-num text-[#e879f9]">--:--:--</span> left
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="open-api-modal-btn" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#c084fc]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span id="api-status-label">API Key</span>
+          </button>
+
+          <button id="reset-today-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-[#1f1024] border border-[#4a1d54] text-[#f0abfc] hover:bg-[#2b1433] transition">
+            Reset Today
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Reset Confirmation -->
+      <div id="reset-confirm-bar" class="hidden rounded-xl bg-[#1f1024] border border-[#701a75] p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-[#f5d0fe]">Clear all logged meals and water for today? (Your Daily Staples & targets stay saved.)</span>
+        <div class="flex items-center gap-2">
+          <button id="cancel-reset-btn" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Cancel</button>
+          <button id="confirm-reset-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#c026d3] text-white hover:bg-[#a21caf]">Yes, Clear Today</button>
+        </div>
+      </div>
+
+      <!-- Goal Presets -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1e1530]">
+        <span class="text-[11px] uppercase tracking-wider text-[#8e7db0] font-semibold">Daily Target Mode</span>
+        <div class="flex flex-wrap items-center gap-1.5" id="preset-buttons">
+          <button type="button" data-preset="maintenance" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">
+            Maintenance · 2,950
+          </button>
+          <button type="button" data-preset="bulk" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">
+            Lean Bulk · 3,250
+          </button>
+          <button type="button" data-preset="cut" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">
+            Cut · 2,500
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Calories + Macros + Hydration -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Hero Calories Card -->
+      <div class="lg:col-span-5 hero-cal-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-[#c084fc] font-semibold">Daily Calories</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="cal-consumed" class="font-mono-num text-4xl sm:text-5xl font-bold text-white">0</span>
+              <button type="button" onclick="editTarget('calories')" class="font-mono-num text-sm text-[#a796c7] hover:text-[#e879f9] underline decoration-dotted underline-offset-4" title="Click to edit target">
+                / <span id="cal-target">2950</span> kcal
+              </button>
+            </div>
+          </div>
+          <span id="cal-pct-badge" class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#24163d] text-[#e879f9] border border-[#3d2566]">0%</span>
+        </div>
+
+        <div class="mt-5 space-y-2">
+          <div class="progress-track h-3">
+            <div id="cal-bar" class="progress-fill-cal h-full rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span id="cal-status" class="text-[#a796c7]">2,950 kcal remaining</span>
+            <span class="text-[#7c6b9e]">Tap target to edit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Macros + Hydration Grid -->
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Carbs -->
+        <div class="panel p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#a855f7]">Carbohydrates</span>
+            <span id="carbs-pct" class="font-mono-num text-xs text-[#a796c7]">0%</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="carbs-consumed" class="font-mono-num text-2xl font-bold text-white">0</span>
+            <button type="button" onclick="editTarget('carbs')" class="font-mono-num text-xs text-[#9b8bb8] hover:text-[#c084fc] underline decoration-dotted">
+              / <span id="carbs-target">385</span> g
+            </button>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="progress-track h-2">
+              <div id="carbs-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #a855f7;"></div>
+            </div>
+            <p id="carbs-status" class="text-[11px] text-[#8e7db0]">385 g remaining</p>
+          </div>
+        </div>
+
+        <!-- Fats -->
+        <div class="panel p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#e879f9]">Fats</span>
+            <span id="fats-pct" class="font-mono-num text-xs text-[#a796c7]">0%</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="fats-consumed" class="font-mono-num text-2xl font-bold text-white">0</span>
+            <button type="button" onclick="editTarget('fats')" class="font-mono-num text-xs text-[#9b8bb8] hover:text-[#f0abfc] underline decoration-dotted">
+              / <span id="fats-target">85</span> g
+            </button>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="progress-track h-2">
+              <div id="fats-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #e879f9;"></div>
+            </div>
+            <p id="fats-status" class="text-[11px] text-[#8e7db0]">85 g remaining</p>
+          </div>
+        </div>
+
+        <!-- Protein -->
+        <div class="panel p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#818cf8]">Protein</span>
+            <span id="protein-pct" class="font-mono-num text-xs text-[#a796c7]">0%</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="protein-consumed" class="font-mono-num text-2xl font-bold text-white">0</span>
+            <button type="button" onclick="editTarget('protein')" class="font-mono-num text-xs text-[#9b8bb8] hover:text-[#a5b4fc] underline decoration-dotted">
+              / <span id="protein-target">160</span> g
+            </button>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="progress-track h-2">
+              <div id="protein-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #818cf8;"></div>
+            </div>
+            <p id="protein-status" class="text-[11px] text-[#8e7db0]">160 g remaining</p>
+          </div>
+        </div>
+
+        <!-- 1-Tap Hydration Counter -->
+        <div class="panel p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#c084fc]">Hydration</span>
+            <button type="button" onclick="editTarget('water')" class="font-mono-num text-[11px] text-[#9b8bb8] hover:text-[#e879f9] underline decoration-dotted">
+              Goal: <span id="water-target">3500</span> ml
+            </button>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <div class="flex items-baseline gap-1">
+              <span id="water-consumed" class="font-mono-num text-2xl font-bold text-white">0</span>
+              <span class="text-xs text-[#9b8bb8]">ml</span>
+            </div>
+            <span id="water-pct" class="font-mono-num text-xs text-[#c084fc]">0%</span>
+          </div>
+          <div class="mt-2 space-y-2">
+            <div class="progress-track h-1.5">
+              <div id="water-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #9333ea, #c084fc);"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="addWater(-250)" class="py-1 rounded-lg text-[11px] font-mono-num bg-[#171124] border border-[#2c2045] text-[#a796c7] hover:text-white">-250</button>
+              <button type="button" onclick="addWater(250)" class="py-1 rounded-lg text-[11px] font-mono-num bg-[#211538] border border-[#442b73] text-[#e9d5ff] hover:bg-[#2c1c4a]">+250</button>
+              <button type="button" onclick="addWater(500)" class="py-1 rounded-lg text-[11px] font-mono-num bg-[#211538] border border-[#442b73] text-[#e9d5ff] hover:bg-[#2c1c4a]">+500</button>
+              <button type="button" onclick="addWater(750)" class="py-1 rounded-lg text-[11px] font-mono-num bg-[#211538] border border-[#442b73] text-[#e9d5ff] hover:bg-[#2c1c4a]">+750</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Persistent Daily Staples Bar -->
+    <section class="panel p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-white tracking-tight">Daily Staples</h2>
+          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1d1330] border border-[#3a2661] text-[#c084fc]">Survives Midnight Wipe</span>
+        </div>
+        <button type="button" id="open-staple-modal-btn" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-medium text-[#e9d5ff]">
+          + New Staple
+        </button>
+      </div>
+      <div id="staples-container" class="flex flex-wrap gap-2">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Scanner, 1-Line Meal Parser & Manual Entry -->
+    <section class="panel p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight">Log Food or Supplement</h2>
+          <p class="text-xs text-[#9b8bb8]">Photos are analyzed in memory and discarded immediately—never saved.</p>
+        </div>
+        <button type="button" id="open-manual-modal-btn" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-medium">
+          + Manual Entry
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Zero-Retention Photo Scanner -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-2">
+          <label class="tile p-3 cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+            <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <svg class="w-5 h-5 text-[#e879f9]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span class="text-xs font-semibold text-white">Take Photo</span>
+            <span class="text-[10px] text-[#8e7db0]">Label or meal</span>
+          </label>
+
+          <label class="tile p-3 cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+            <input id="upload-input" type="file" accept="image/*" class="hidden" />
+            <svg class="w-5 h-5 text-[#a855f7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="text-xs font-semibold text-white">Upload Image</span>
+            <span class="text-[10px] text-[#8e7db0]">Auto-deleted</span>
+          </label>
+        </div>
+
+        <!-- 1-Line AI Meal Parser -->
+        <form id="ai-text-form" class="md:col-span-7 flex flex-col sm:flex-row gap-2">
+          <input
+            id="ai-text-input"
+            type="text"
+            placeholder='e.g. "250g chicken, 300g potatoes, 1 banana, 90mg magnesium"'
+            class="flex-1 px-3.5 py-3 rounded-xl bg-[#140f20] border border-[#2c2045] text-sm text-white placeholder-[#6f5f8f] focus:outline-none focus:border-[#a855f7]"
+          />
+          <button type="submit" id="ai-text-submit" class="btn-primary px-4 py-3 rounded-xl text-xs font-semibold whitespace-nowrap">
+            Analyze Meal
+          </button>
+        </form>
+      </div>
+
+      <!-- Loading Indicator -->
+      <div id="ai-loading" class="hidden rounded-xl bg-[#160f26] border border-[#3d2666] p-3.5 flex items-center gap-3">
+        <div class="w-4 h-4 rounded-full border-2 border-[#a855f7] border-t-transparent animate-spin"></div>
+        <span id="ai-loading-text" class="text-xs text-[#e9d5ff]">Analyzing nutrition & purging image from memory...</span>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="ai-error" class="hidden rounded-xl bg-[#260e1f] border border-[#831843] p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <span id="ai-error-text" class="text-xs text-[#fbcfe8]">Error analyzing input.</span>
+        <button type="button" onclick="openApiModal()" class="text-xs font-semibold text-[#f472b6] underline">Configure API Key</button>
+      </div>
+
+      <!-- Portion Scaling Review Card -->
+      <div id="review-card" class="hidden rounded-2xl bg-[#160f26] border border-[#583399] p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-[#e879f9] font-semibold">Review & Scale Portion</span>
+            <h3 id="review-name" class="text-base font-bold text-white mt-0.5">Detected Item</h3>
+          </div>
+          <button type="button" id="close-review-btn" class="text-xs text-[#9b8bb8] hover:text-white px-2 py-1">Discard</button>
+        </div>
+
+        <!-- Scale Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-[#9b8bb8] mr-1">Scale:</span>
+          <button type="button" data-mult="0.5" class="mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border">0.5x</button>
+          <button type="button" data-mult="1" class="mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border">1x</button>
+          <button type="button" data-mult="1.5" class="mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border">1.5x</button>
+          <button type="button" data-mult="2" class="mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border">2x</button>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <label for="review-grams" class="text-xs text-[#9b8bb8]">Grams:</label>
+            <input id="review-grams" type="number" min="1" step="1" class="w-20 px-2.5 py-1 rounded-lg bg-[#0d0a14] border border-[#3c2b5e] font-mono-num text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+          </div>
+        </div>
+
+        <!-- Scaled Macro Preview -->
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-[#0d0a14] border border-[#241a38]">
+            <div class="text-[10px] text-[#9b8bb8]">Calories</div>
+            <div id="rev-cal" class="font-mono-num text-sm font-bold text-white mt-0.5">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#0d0a14] border border-[#241a38]">
+            <div class="text-[10px] text-[#a855f7]">Carbs</div>
+            <div id="rev-carbs" class="font-mono-num text-sm font-bold text-white mt-0.5">0g</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#0d0a14] border border-[#241a38]">
+            <div class="text-[10px] text-[#e879f9]">Fats</div>
+            <div id="rev-fats" class="font-mono-num text-sm font-bold text-white mt-0.5">0g</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#0d0a14] border border-[#241a38]">
+            <div class="text-[10px] text-[#818cf8]">Protein</div>
+            <div id="rev-protein" class="font-mono-num text-sm font-bold text-white mt-0.5">0g</div>
+          </div>
+        </div>
+
+        <!-- Detected Micronutrients Preview -->
+        <div id="rev-micros" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" id="log-and-staple-btn" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold text-[#e9d5ff]">
+            Log & Save as Staple
+          </button>
+          <button type="button" id="confirm-log-btn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">
+            Log to Today
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Always-Visible 8-Vitamin Grid -->
+    <section class="panel p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight">Daily Vitamin Intake</h2>
+          <p class="text-xs text-[#9b8bb8]">Nordic male daily targets · turns emerald at 100%</p>
+        </div>
+        <span id="vitamins-met-badge" class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181126] border border-[#322252] text-[#c084fc]">
+          0 / 8 Goals Met
+        </span>
+      </div>
+      <div id="vitamins-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Always-Visible 4-Mineral & Electrolyte Grid -->
+    <section class="panel p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight">Core Minerals & Electrolytes</h2>
+          <p class="text-xs text-[#9b8bb8]">Essential daily recovery & hydration minerals</p>
+        </div>
+        <span id="minerals-met-badge" class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181126] border border-[#322252] text-[#c084fc]">
+          0 / 4 Goals Met
+        </span>
+      </div>
+      <div id="minerals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Today's Intake Log -->
+    <section class="panel p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white tracking-tight">Today's Intake Log</h2>
+        <span id="log-count" class="font-mono-num text-xs text-[#9b8bb8]">0 entries</span>
+      </div>
+      <div id="log-list" class="space-y-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel w-full max-w-md p-5 space-y-4 border-[#3c2b5e]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Gemini API Key</h3>
+        <button type="button" onclick="closeApiModal()" class="text-xs text-[#9b8bb8] hover:text-white">Close</button>
+      </div>
+      <p class="text-xs text-[#b5a6d1] leading-relaxed">
+        Required for the photo label scanner and 1-line meal analyzer when hosted outside Gemini. Your key is stored privately in your browser's <code class="text-[#e879f9]">localStorage</code> and never sent anywhere except Google's Gemini API.
+      </p>
+      <div class="space-y-1.5">
+        <label for="api-key-input" class="text-xs font-medium text-[#d8ccf0]">Paste API Key (from aistudio.google.com)</label>
+        <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#140f20] border border-[#32244d] font-mono-num text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="clearApiKey()" class="text-xs text-[#f472b6] hover:underline">Remove Key</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeApiModal()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs">Cancel</button>
+          <button type="button" onclick="saveApiKey()" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Entry / New Staple Modal -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="panel w-full max-w-lg p-5 space-y-4 border-[#3c2b5e] my-8">
+      <div class="flex items-center justify-between">
+        <h3 id="entry-modal-title" class="text-base font-bold text-white">Manual Food / Supplement Entry</h3>
+        <button type="button" onclick="closeEntryModal()" class="text-xs text-[#9b8bb8] hover:text-white">Close</button>
+      </div>
+
+      <!-- Optional AI Auto-fill inside New Staple modal -->
+      <div id="staple-ai-helper" class="hidden p-3 rounded-xl bg-[#140f20] border border-[#2c2045] space-y-2">
+        <label class="text-[11px] font-semibold text-[#c084fc]">Quick Auto-Fill with AI</label>
+        <div class="flex gap-2">
+          <input id="staple-ai-input" type="text" placeholder='e.g. "80g oats, 250ml milk, 1 banana"' class="flex-1 px-3 py-2 rounded-lg bg-[#0d0a14] border border-[#32244d] text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+          <button type="button" id="staple-ai-btn" onclick="autoFillStaple()" class="btn-primary px-3 py-2 rounded-lg text-xs font-semibold">Fill</button>
+        </div>
+      </div>
+
+      <form id="manual-entry-form" class="space-y-3">
+        <div>
+          <label class="text-xs text-[#b5a6d1]">Item Name</label>
+          <input id="m-name" type="text" required placeholder="e.g. Chicken, Potatoes & Magnesium" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#140f20] border border-[#2c2045] text-sm text-white focus:outline-none focus:border-[#a855f7]" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="text-[11px] text-[#b5a6d1]">Calories (kcal)</label>
+            <input id="m-cal" type="number" step="any" min="0" value="0" required class="mt-1 w-full px-3 py-2 rounded-xl bg-[#140f20] border border-[#2c2045] font-mono-num text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-[#a855f7]">Carbs (g)</label>
+            <input id="m-carbs" type="number" step="any" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#140f20] border border-[#2c2045] font-mono-num text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-[#e879f9]">Fats (g)</label>
+            <input id="m-fats" type="number" step="any" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#140f20] border border-[#2c2045] font-mono-num text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-[#818cf8]">Protein (g)</label>
+            <input id="m-protein" type="number" step="any" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#140f20] border border-[#2c2045] font-mono-num text-xs text-white" />
+          </div>
+        </div>
+
+        <details class="rounded-xl bg-[#140f20] border border-[#241a38] p-3">
+          <summary class="text-xs font-semibold text-[#c084fc] cursor-pointer select-none">
+            Vitamins & Minerals (Optional)
+          </summary>
+          <div id="manual-micros-fields" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3">
+            <!-- Populated by JS -->
+          </div>
+        </details>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEntryModal()" class="btn-ghost px-4 py-2 rounded-xl text-xs">Cancel</button>
+          <button type="submit" id="entry-submit-btn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Add to Today</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Constants & Nordic Male Targets ---
+    const PRESETS = {
+      maintenance: { calories: 2950, carbs: 385, fats: 85, protein: 160 },
+      bulk:        { calories: 3250, carbs: 430, fats: 90, protein: 175 },
+      cut:         { calories: 2500, carbs: 300, fats: 75, protein: 175 }
+    };
+
+    const VITAMINS = [
+      { key: 'vitA',    label: 'Vitamin A',   unit: 'µg', target: 900 },
+      { key: 'vitB6',   label: 'Vitamin B6',  unit: 'mg', target: 1.6 },
+      { key: 'vitB12',  label: 'Vitamin B12', unit: 'µg', target: 4.0 },
+      { key: 'vitC',    label: 'Vitamin C',   unit: 'mg', target: 90 },
+      { key: 'vitD',    label: 'Vitamin D',   unit: 'µg', target: 15 },
+      { key: 'vitE',    label: 'Vitamin E',   unit: 'mg', target: 10 },
+      { key: 'vitK',    label: 'Vitamin K',   unit: 'µg', target: 120 },
+      { key: 'folate',  label: 'Folate (B9)', unit: 'µg', target: 330 }
+    ];
+
+    const MINERALS = [
+      { key: 'magnesium', label: 'Magnesium', unit: 'mg', target: 350 },
+      { key: 'zinc',      label: 'Zinc',      unit: 'mg', target: 11 },
+      { key: 'sodium',    label: 'Sodium',    unit: 'mg', target: 2300 },
+      { key: 'potassium', label: 'Potassium', unit: 'mg', target: 3500 }
+    ];
+
+    const ALL_MICROS = [...VITAMINS, ...MINERALS];
+
+    const KEYS = {
+      LOG: 'dayzero_log_v1',
+      WATER: 'dayzero_water_v1',
+      TARGETS: 'dayzero_targets_v1',
+      STAPLES: 'dayzero_staples_v1',
+      API_KEY: 'dayzero_gemini_api_key'
+    };
+
+    // --- State ---
+    let state = {
+      dateStr: getLocalDateStr(),
+      preset: 'maintenance',
+      targets: { calories: 2950, carbs: 385, fats: 85, protein: 160, water: 3500 },
+      entries: [],
+      water: 0,
+      staples: [],
+      reviewBase: null,
+      reviewMult: 1,
+      entryModalMode: 'log' // 'log' or 'staple'
+    };
+
+    // --- Date & Midnight Auto-Wipe ---
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function enforceOneDayExpiration() {
+      const today = getLocalDateStr();
+      let wiped = false;
+
+      try {
+        const savedLog = JSON.parse(localStorage.getItem(KEYS.LOG) || 'null');
+        if (savedLog && savedLog.date !== today) {
+          localStorage.setItem(KEYS.LOG, JSON.stringify({ date: today, entries: [] }));
+          state.entries = [];
+          wiped = true;
+        }
+      } catch (e) {
+        state.entries = [];
+      }
+
+      try {
+        const savedWater = JSON.parse(localStorage.getItem(KEYS.WATER) || 'null');
+        if (savedWater && savedWater.date !== today) {
+          localStorage.setItem(KEYS.WATER, JSON.stringify({ date: today, ml: 0 }));
+          state.water = 0;
+          wiped = true;
+        }
+      } catch (e) {
+        state.water = 0;
+      }
+
+      if (state.dateStr !== today) {
+        state.dateStr = today;
+        wiped = true;
+      }
+
+      document.getElementById('today-date-badge').textContent = today;
+      if (wiped) {
+        renderAll();
+        showToast('New day — yesterday’s log auto-wiped');
+      }
+    }
+
+    function updateMidnightCountdown() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('midnight-countdown').textContent = `${h}:${m}:${s}`;
+    }
+
+    // --- Persistence ---
+    function loadState() {
+      const today = getLocalDateStr();
+      state.dateStr = today;
+
+      try {
+        const t = JSON.parse(localStorage.getItem(KEYS.TARGETS) || 'null');
+        if (t && t.targets) {
+          state.targets = { ...state.targets, ...t.targets };
+          if (t.preset) state.preset = t.preset;
+        }
+      } catch (e) {}
+
+      try {
+        const log = JSON.parse(localStorage.getItem(KEYS.LOG) || 'null');
+        if (log && log.date === today && Array.isArray(log.entries)) {
+          state.entries = log.entries;
+        } else {
+          state.entries = [];
+          localStorage.setItem(KEYS.LOG, JSON.stringify({ date: today, entries: [] }));
+        }
+      } catch (e) {
+        state.entries = [];
+      }
+
+      try {
+        const w = JSON.parse(localStorage.getItem(KEYS.WATER) || 'null');
+        if (w && w.date === today && typeof w.ml === 'number') {
+          state.water = w.ml;
+        } else {
+          state.water = 0;
+          localStorage.setItem(KEYS.WATER, JSON.stringify({ date: today, ml: 0 }));
+        }
+      } catch (e) {
+        state.water = 0;
+      }
+
+      try {
+        const s = JSON.parse(localStorage.getItem(KEYS.STAPLES) || 'null');
+        if (Array.isArray(s)) state.staples = s;
+      } catch (e) {
+        state.staples = [];
+      }
+    }
+
+    function saveEntries() {
+      const today = getLocalDateStr();
+      state.dateStr = today;
+      localStorage.setItem(KEYS.LOG, JSON.stringify({ date: today, entries: state.entries }));
+    }
+
+    function saveWater() {
+      const today = getLocalDateStr();
+      state.dateStr = today;
+      localStorage.setItem(KEYS.WATER, JSON.stringify({ date: today, ml: state.water }));
+    }
+
+    function saveTargets() {
+      localStorage.setItem(KEYS.TARGETS, JSON.stringify({ preset: state.preset, targets: state.targets }));
+    }
+
+    function saveStaples() {
+      localStorage.setItem(KEYS.STAPLES, JSON.stringify(state.staples));
+    }
+
+    // --- Helpers ---
+    function fmtNum(n) {
+      if (!n || isNaN(n)) return '0';
+      if (n >= 100) return Math.round(n).toLocaleString('en-US');
+      if (n >= 10) return (Math.round(n * 10) / 10).toString();
+      return (Math.round(n * 100) / 100).toString();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    function sanitizeItem(raw) {
+      const item = {
+        id: raw.id || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: String(raw.name || 'Food Item').trim(),
+        estimatedGrams: Math.max(1, Number(raw.estimatedGrams) || 100),
+        calories: Math.max(0, Number(raw.calories) || 0),
+        carbs: Math.max(0, Number(raw.carbs) || 0),
+        fats: Math.max(0, Number(raw.fats) || 0),
+        protein: Math.max(0, Number(raw.protein) || 0),
+        time: raw.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      ALL_MICROS.forEach(m => {
+        item[m.key] = Math.max(0, Number(raw[m.key]) || 0);
+      });
+      return item;
+    }
+
+    function scaleItem(base, mult) {
+      const scaled = {
+        ...base,
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: mult !== 1 ? `${base.name} (${fmtNum(mult)}x)` : base.name,
+        estimatedGrams: Math.round(base.estimatedGrams * mult),
+        calories: Math.round(base.calories * mult),
+        carbs: Math.round(base.carbs * mult * 10) / 10,
+        fats: Math.round(base.fats * mult * 10) / 10,
+        protein: Math.round(base.protein * mult * 10) / 10,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      ALL_MICROS.forEach(m => {
+        scaled[m.key] = Math.round((base[m.key] || 0) * mult * 100) / 100;
+      });
+      return scaled;
+    }
+
+    // --- Target & Preset Controls ---
+    function applyPreset(presetKey) {
+      if (!PRESETS[presetKey]) return;
+      state.preset = presetKey;
+      state.targets = { ...state.targets, ...PRESETS[presetKey] };
+      saveTargets();
+      renderAll();
+      showToast(`Switched to ${presetKey.toUpperCase()} targets`);
+    }
+
+    function editTarget(field) {
+      const labels = {
+        calories: 'Daily Calories (kcal)',
+        carbs: 'Daily Carbs (g)',
+        fats: 'Daily Fats (g)',
+        protein: 'Daily Protein (g)',
+        water: 'Daily Hydration Goal (ml)'
+      };
+      const val = prompt(`Enter new ${labels[field]}:`, state.targets[field]);
+      if (val === null) return;
+      const num = Number(val);
+      if (!isNaN(num) && num > 0) {
+        state.targets[field] = Math.round(num);
+        if (field !== 'water') state.preset = 'custom';
+        saveTargets();
+        renderAll();
+      }
+    }
+
+    function addWater(delta) {
+      enforceOneDayExpiration();
+      state.water = Math.max(0, state.water + delta);
+      saveWater();
+      renderAll();
+    }
+
+    // --- Staples ---
+    function logStaple(index) {
+      enforceOneDayExpiration();
+      const st = state.staples[index];
+      if (!st) return;
+      const entry = sanitizeItem({ ...st, id: null, time: null });
+      state.entries.unshift(entry);
+      saveEntries();
+      renderAll();
+      showToast(`Logged ${entry.name}`);
+    }
+
+    function deleteStaple(index, e) {
+      e.stopPropagation();
+      state.staples.splice(index, 1);
+      saveStaples();
+      renderStaples();
+    }
+
+    function pinEntryToStaples(index) {
+      const entry = state.entries[index];
+      if (!entry) return;
+      const cleanName = entry.name.replace(/\s*\([0-9.]+x\)$/, '');
+      const copy = sanitizeItem({ ...entry, name: cleanName });
+      state.staples.push(copy);
+      saveStaples();
+      renderStaples();
+      showToast(`Saved "${cleanName}" to Daily Staples`);
+    }
+
+    function deleteEntry(index) {
+      state.entries.splice(index, 1);
+      saveEntries();
+      renderAll();
+    }
+
+    // --- Gemini Vision & Text Analysis ---
+    function getApiKey() {
+      return (localStorage.getItem(KEYS.API_KEY) || '').trim();
+    }
+
+    function buildPrompt(extraContext) {
+      return `You are a precision nutrition label and meal analyzer. Extract nutritional values for the food or supplement described or shown.
+${extraContext}
+Return ONLY valid JSON (no markdown fences, no commentary) with this exact schema:
+{
+  "name": "Short descriptive item name",
+  "estimatedGrams": 100,
+  "calories": 0,
+  "carbs": 0,
+  "fats": 0,
+  "protein": 0,
+  "vitA": 0,
+  "vitB6": 0,
+  "vitB12": 0,
+  "vitC": 0,
+  "vitD": 0,
+  "vitE": 0,
+  "vitK": 0,
+  "folate": 0,
+  "magnesium": 0,
+  "zinc": 0,
+  "sodium": 0,
+  "potassium": 0
+}
+Units must strictly be:
+- calories: kcal
+- carbs, fats, protein: grams (g)
+- vitA, vitB12, vitD, vitK, folate: micrograms (µg / mcg)
+- vitB6, vitC, vitE, magnesium, zinc, sodium, potassium: milligrams (mg)
+Do NOT include caffeine. Estimate realistic micronutrients for whole foods if not printed on a label.`;
+    }
+
+    async function callGemini(parts) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openApiModal();
+        throw new Error('Add your free Gemini API key to enable photo scanning & meal analysis.');
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `API request failed (${res.status})`);
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return sanitizeItem(parsed);
+    }
+
+    // Zero-retention image downscaling & immediate memory wipe
+    async function processImageFile(file) {
+      if (!file) return;
+      const loadingEl = document.getElementById('ai-loading');
+      const errorEl = document.getElementById('ai-error');
+      errorEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+      document.getElementById('ai-loading-text').textContent = 'Reading nutrition & purging photo from memory...';
+
+      let base64Data = null;
+      let canvas = document.createElement('canvas');
+
+      try {
+        base64Data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image file.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image format.'));
+            img.onload = () => {
+              const MAX_DIM = 1024;
+              let w = img.width;
+              let h = img.height;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                if (w > h) {
+                  h = Math.round((h * MAX_DIM) / w);
+                  w = MAX_DIM;
+                } else {
+                  w = Math.round((w * MAX_DIM) / h);
+                  h = MAX_DIM;
+                }
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              // Immediately purge canvas memory
+              ctx.clearRect(0, 0, w, h);
+              canvas.width = 0;
+              canvas.height = 0;
+              resolve(dataUrl.split(',')[1]);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        const item = await callGemini([
+          { text: buildPrompt('Analyze the food, ingredients list, or nutrition/supplement facts label in this image.') },
+          { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+        ]);
+
+        openReviewCard(item);
+      } catch (err) {
+        document.getElementById('ai-error-text').textContent = err.message || 'Image scan failed.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        // Explicit zero-retention cleanup
+        base64Data = null;
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas = null;
+        document.getElementById('camera-input').value = '';
+        document.getElementById('upload-input').value = '';
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    async function handleTextAnalyze(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-text-input');
+      const query = input.value.trim();
+      if (!query) return;
+
+      const loadingEl = document.getElementById('ai-loading');
+      const errorEl = document.getElementById('ai-error');
+      errorEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+      document.getElementById('ai-loading-text').textContent = 'Calculating macros, vitamins & minerals...';
+
+      try {
+        const item = await callGemini([
+          { text: buildPrompt(`Calculate total nutrition for this meal/supplement description: "${query}"`) }
+        ]);
+        input.value = '';
+        openReviewCard(item);
+      } catch (err) {
+        document.getElementById('ai-error-text').textContent = err.message || 'Analysis failed.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    // --- Portion Scaling Review Card ---
+    function openReviewCard(item) {
+      state.reviewBase = item;
+      state.reviewMult = 1;
+      document.getElementById('review-name').textContent = item.name;
+      document.getElementById('review-grams').value = item.estimatedGrams;
+      document.getElementById('review-card').classList.remove('hidden');
+      updateReviewPreview();
+    }
+
+    function updateReviewPreview() {
+      if (!state.reviewBase) return;
+      const scaled = scaleItem(state.reviewBase, state.reviewMult);
+      document.getElementById('rev-cal').textContent = scaled.calories;
+      document.getElementById('rev-carbs').textContent = `${scaled.carbs}g`;
+      document.getElementById('rev-fats').textContent = `${scaled.fats}g`;
+      document.getElementById('rev-protein').textContent = `${scaled.protein}g`;
+
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        const m = Number(btn.dataset.mult);
+        if (Math.abs(m - state.reviewMult) < 0.01) {
+          btn.className = 'mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border bg-[#9333ea] border-[#c084fc] text-white font-semibold';
+        } else {
+          btn.className = 'mult-btn px-2.5 py-1 rounded-lg text-xs font-mono-num border bg-[#0d0a14] border-[#2c2045] text-[#b5a6d1] hover:border-[#a855f7]';
+        }
+      });
+
+      const microBadges = ALL_MICROS
+        .filter(m => scaled[m.key] > 0)
+        .map(m => `<span class="font-mono-num text-[11px] px-2 py-0.5 rounded-md bg-[#0d0a14] border border-[#2c2045] text-[#d8ccf0]">${m.label}: <strong class="text-[#c084fc]">${fmtNum(scaled[m.key])}${m.unit}</strong></span>`)
+        .join('');
+
+      document.getElementById('rev-micros').innerHTML = microBadges || '<span class="text-[11px] text-[#7c6b9e]">No significant vitamins or minerals detected</span>';
+    }
+
+    function commitReview(alsoSaveStaple) {
+      if (!state.reviewBase) return;
+      enforceOneDayExpiration();
+      const scaled = scaleItem(state.reviewBase, state.reviewMult);
+      state.entries.unshift(scaled);
+      saveEntries();
+
+      if (alsoSaveStaple) {
+        state.staples.push(sanitizeItem({ ...scaled, id: null }));
+        saveStaples();
+      }
+
+      state.reviewBase = null;
+      document.getElementById('review-card').classList.add('hidden');
+      renderAll();
+      showToast(alsoSaveStaple ? 'Logged & saved to Daily Staples' : 'Logged to today');
+    }
+
+    // --- Modals ---
+    function openApiModal() {
+      document.getElementById('api-key-input').value = getApiKey();
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('api-key-input').value.trim();
+      if (val) {
+        localStorage.setItem(KEYS.API_KEY, val);
+        showToast('API Key saved locally');
+      } else {
+        localStorage.removeItem(KEYS.API_KEY);
+      }
+      updateApiKeyBadge();
+      closeApiModal();
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(KEYS.API_KEY);
+      document.getElementById('api-key-input').value = '';
+      updateApiKeyBadge();
+      showToast('API Key removed');
+    }
+
+    function updateApiKeyBadge() {
+      const hasKey = Boolean(getApiKey());
+      const label = document.getElementById('api-status-label');
+      label.textContent = hasKey ? 'API Key Ready' : 'Set API Key';
+      label.className = hasKey ? 'text-[#10b981] font-semibold' : 'text-[#e879f9]';
+    }
+
+    function openEntryModal(mode = 'log') {
+      state.entryModalMode = mode;
+      document.getElementById('manual-entry-form').reset();
+      document.getElementById('staple-ai-input').value = '';
+
+      if (mode === 'staple') {
+        document.getElementById('entry-modal-title').textContent = 'Create Persistent Daily Staple';
+        document.getElementById('entry-submit-btn').textContent = 'Save Daily Staple';
+        document.getElementById('staple-ai-helper').classList.remove('hidden');
+      } else {
+        document.getElementById('entry-modal-title').textContent = 'Manual Food / Supplement Entry';
+        document.getElementById('entry-submit-btn').textContent = 'Add to Today';
+        document.getElementById('staple-ai-helper').classList.add('hidden');
+      }
+
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entry-modal').classList.add('hidden');
+    }
+
+    async function autoFillStaple() {
+      const q = document.getElementById('staple-ai-input').value.trim();
+      if (!q) return;
+      const btn = document.getElementById('staple-ai-btn');
+      btn.textContent = '...';
+      btn.disabled = true;
+      try {
+        const item = await callGemini([
+          { text: buildPrompt(`Calculate total nutrition for this recurring staple meal/supplement: "${q}"`) }
+        ]);
+        document.getElementById('m-name').value = item.name;
+        document.getElementById('m-cal').value = item.calories;
+        document.getElementById('m-carbs').value = item.carbs;
+        document.getElementById('m-fats').value = item.fats;
+        document.getElementById('m-protein').value = item.protein;
+        ALL_MICROS.forEach(m => {
+          const el = document.getElementById(`m-${m.key}`);
+          if (el) el.value = item[m.key] || 0;
+        });
+        showToast('Auto-filled from AI');
+      } catch (err) {
+        alert(err.message || 'Could not auto-fill.');
+      } finally {
+        btn.textContent = 'Fill';
+        btn.disabled = false;
+      }
+    }
+
+    function handleManualSubmit(e) {
+      e.preventDefault();
+      const raw = {
+        name: document.getElementById('m-name').value,
+        calories: document.getElementById('m-cal').value,
+        carbs: document.getElementById('m-carbs').value,
+        fats: document.getElementById('m-fats').value,
+        protein: document.getElementById('m-protein').value
+      };
+      ALL_MICROS.forEach(m => {
+        const el = document.getElementById(`m-${m.key}`);
+        raw[m.key] = el ? el.value : 0;
+      });
+
+      const item = sanitizeItem(raw);
+      if (state.entryModalMode === 'staple') {
+        state.staples.push(item);
+        saveStaples();
+        renderStaples();
+        showToast(`Saved "${item.name}" to Daily Staples`);
+      } else {
+        enforceOneDayExpiration();
+        state.entries.unshift(item);
+        saveEntries();
+        renderAll();
+        showToast(`Added ${item.name}`);
+      }
+      closeEntryModal();
+    }
+
+    // --- Rendering ---
+    function renderPresets() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const isActive = btn.dataset.preset === state.preset;
+        btn.className = isActive
+          ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border bg-[#9333ea] border-[#c084fc] text-white'
+          : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border bg-[#140f20] border-[#2c2045] text-[#b5a6d1] hover:border-[#a855f7]';
+      });
+    }
+
+    function renderStaples() {
+      const container = document.getElementById('staples-container');
+      if (!state.staples.length) {
+        container.innerHTML = `<p class="text-xs text-[#7c6b9e]">No staples saved yet. Click <strong class="text-[#c084fc]">+ New Staple</strong> or pin an entry from Today's Log for 1-tap daily logging.</p>`;
+        return;
+      }
+      container.innerHTML = state.staples.map((s, idx) => `
+        <div onclick="logStaple(${idx})" class="tile px-3 py-2 cursor-pointer flex items-center gap-2.5 group">
+          <div>
+            <div class="text-xs font-semibold text-white group-hover:text-[#e879f9] transition">${escapeHtml(s.name)}</div>
+            <div class="font-mono-num text-[10px] text-[#9b8bb8]">
+              ${Math.round(s.calories)} kcal · C ${fmtNum(s.carbs)}g · F ${fmtNum(s.fats)}g · P ${fmtNum(s.protein)}g
+            </div>
+          </div>
+          <button type="button" onclick="deleteStaple(${idx}, event)" title="Remove staple" class="ml-1 text-xs text-[#6f5f8f] hover:text-[#f472b6] px-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderMicroGrid(containerId, badgeId, defs, totals) {
+      const container = document.getElementById(containerId);
+      let metCount = 0;
+
+      container.innerHTML = defs.map(def => {
+        const val = totals[def.key] || 0;
+        const pct = Math.round((val / def.target) * 100);
+        const clampedPct = Math.min(100, pct);
+        const isMet = val >= def.target;
+        if (isMet) metCount++;
+
+        const remaining = Math.max(0, def.target - val);
+        const statusText = isMet
+          ? `Goal reached (${pct}%)`
+          : `${fmtNum(remaining)} ${def.unit} remaining`;
+
+        return `
+          <div class="tile p-3.5 flex flex-col justify-between space-y-2.5 ${isMet ? 'border-[#10b981]/40' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-white">${def.label}</span>
+              <span class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                isMet
+                  ? 'bg-[#064e3b]/60 text-[#34d399] border border-[#10b981]/40'
+                  : 'bg-[#1b122e] text-[#c084fc] border border-[#322154]'
+              }">${pct}%</span>
+            </div>
+
+            <div class="flex items-baseline gap-1">
+              <span class="font-mono-num text-base font-bold text-white">${fmtNum(val)}</span>
+              <span class="font-mono-num text-[11px] text-[#9b8bb8]">/ ${fmtNum(def.target)} ${def.unit}</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="progress-track h-1.5">
+                <div class="progress-fill-micro h-full rounded-full ${isMet ? 'complete' : ''}" style="width: ${clampedPct}%"></div>
+              </div>
+              <p class="text-[11px] ${isMet ? 'text-[#34d399]' : 'text-[#8e7db0]'}">${statusText}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById(badgeId).textContent = `${metCount} / ${defs.length} Goals Met`;
+    }
+
+    function renderLog(totals) {
+      const list = document.getElementById('log-list');
+      document.getElementById('log-count').textContent = `${state.entries.length} ${state.entries.length === 1 ? 'entry' : 'entries'}`;
+
+      if (!state.entries.length) {
+        list.innerHTML = `<div class="rounded-xl bg-[#110c1c] border border-dashed border-[#2b1f42] p-6 text-center text-xs text-[#8e7db0]">Nothing logged yet today. Scan a label, type a meal above, or tap a Daily Staple.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.entries.map((entry, idx) => {
+        const badges = ALL_MICROS
+          .filter(m => (entry[m.key] || 0) > 0)
+          .map(m => `<span class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-[#181126] border border-[#2c2045] text-[#c084fc]">${m.label.replace('Vitamin ', 'Vit ')} ${fmtNum(entry[m.key])}${m.unit}</span>`)
+          .join('');
+
+        return `
+          <div class="tile p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-num text-[11px] text-[#8e7db0]">${escapeHtml(entry.time)}</span>
+                <span class="text-sm font-semibold text-white">${escapeHtml(entry.name)}</span>
+              </div>
+              <div class="font-mono-num text-xs text-[#b5a6d1]">
+                <strong class="text-white">${Math.round(entry.calories)} kcal</strong> ·
+                <span class="text-[#a855f7]">C ${fmtNum(entry.carbs)}g</span> ·
+                <span class="text-[#e879f9]">F ${fmtNum(entry.fats)}g</span> ·
+                <span class="text-[#818cf8]">P ${fmtNum(entry.protein)}g</span>
+              </div>
+              ${badges ? `<div class="flex flex-wrap gap-1 pt-0.5">${badges}</div>` : ''}
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button type="button" onclick="pinEntryToStaples(${idx})" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] text-[#d8ccf0]" title="Save to Daily Staples">
+                Pin Staple
+              </button>
+              <button type="button" onclick="deleteEntry(${idx})" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-[#211026] border border-[#4a1d54] text-[#f472b6] hover:bg-[#301538]">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const totals = { calories: 0, carbs: 0, fats: 0, protein: 0 };
+      ALL_MICROS.forEach(m => (totals[m.key] = 0));
+
+      state.entries.forEach(entry => {
+        totals.calories += entry.calories || 0;
+        totals.carbs += entry.carbs || 0;
+        totals.fats += entry.fats || 0;
+        totals.protein += entry.protein || 0;
+        ALL_MICROS.forEach(m => {
+          totals[m.key] += entry[m.key] || 0;
+        });
+      });
+
+      // Calories
+      const calPct = Math.round((totals.calories / state.targets.calories) * 100);
+      document.getElementById('cal-consumed').textContent = Math.round(totals.calories).toLocaleString('en-US');
+      document.getElementById('cal-target').textContent = state.targets.calories.toLocaleString('en-US');
+      document.getElementById('cal-pct-badge').textContent = `${calPct}%`;
+      document.getElementById('cal-bar').style.width = `${Math.min(100, calPct)}%`;
+      const calDiff = state.targets.calories - Math.round(totals.calories);
+      document.getElementById('cal-status').textContent = calDiff >= 0
+        ? `${calDiff.toLocaleString('en-US')} kcal remaining`
+        : `${Math.abs(calDiff).toLocaleString('en-US')} kcal over target`;
+
+      // Macros
+      ['carbs', 'fats', 'protein'].forEach(key => {
+        const val = totals[key];
+        const tgt = state.targets[key];
+        const pct = Math.round((val / tgt) * 100);
+        document.getElementById(`${key}-consumed`).textContent = fmtNum(val);
+        document.getElementById(`${key}-target`).textContent = tgt;
+        document.getElementById(`${key}-pct`).textContent = `${pct}%`;
+        document.getElementById(`${key}-bar`).style.width = `${Math.min(100, pct)}%`;
+        const rem = tgt - val;
+        document.getElementById(`${key}-status`).textContent = rem >= 0
+          ? `${fmtNum(rem)} g remaining`
+          : `${fmtNum(Math.abs(rem))} g over target`;
+      });
+
+      // Hydration
+      const wPct = Math.round((state.water / state.targets.water) * 100);
+      document.getElementById('water-consumed').textContent = state.water.toLocaleString('en-US');
+      document.getElementById('water-target').textContent = state.targets.water.toLocaleString('en-US');
+      document.getElementById('water-pct').textContent = `${wPct}%`;
+      document.getElementById('water-bar').style.width = `${Math.min(100, wPct)}%`;
+
+      renderPresets();
+      renderStaples();
+      renderMicroGrid('vitamins-grid', 'vitamins-met-badge', VITAMINS, totals);
+      renderMicroGrid('minerals-grid', 'minerals-met-badge', MINERALS, totals);
+      renderLog(totals);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- Initialization ---
+    function initManualMicroFields() {
+      const container = document.getElementById('manual-micros-fields');
+      container.innerHTML = ALL_MICROS.map(m => `
+        <div>
+          <label class="text-[11px] text-[#9b8bb8]">${m.label} (${m.unit})</label>
+          <input id="m-${m.key}" type="number" step="any" min="0" value="0" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#0d0a14] border border-[#2c2045] font-mono-num text-xs text-white" />
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initManualMicroFields();
+      loadState();
+      enforceOneDayExpiration();
+      updateApiKeyBadge();
+      updateMidnightCountdown();
+      renderAll();
+
+      setInterval(() => {
+        updateMidnightCountdown();
+        enforceOneDayExpiration();
+      }, 5000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) enforceOneDayExpiration();
+      });
+      window.addEventListener('focus', enforceOneDayExpiration);
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // Reset today flow
+      document.getElementById('reset-today-btn').addEventListener('click', () => {
+        document.getElementById('reset-confirm-bar').classList.remove('hidden');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        document.getElementById('reset-confirm-bar').classList.add('hidden');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        state.entries = [];
+        state.water = 0;
+        saveEntries();
+        saveWater();
+        document.getElementById('reset-confirm-bar').classList.add('hidden');
+        renderAll();
+        showToast('Today’s log cleared');
+      });
+
+      // Modals & Inputs
+      document.getElementById('open-api-modal-btn').addEventListener('click', openApiModal);
+      document.getElementById('open-manual-modal-btn').addEventListener('click', () => openEntryModal('log'));
+      document.getElementById('open-staple-modal-btn').addEventListener('click', () => openEntryModal('staple'));
+      document.getElementById('manual-entry-form').addEventListener('submit', handleManualSubmit);
+
+      // Photo & Text AI inputs
+      document.getElementById('camera-input').addEventListener('change', e => processImageFile(e.target.files[0]));
+      document.getElementById('upload-input').addEventListener('change', e => processImageFile(e.target.files[0]));
+      document.getElementById('ai-text-form').addEventListener('submit', handleTextAnalyze);
+
+      // Review card scaling
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.reviewMult = Number(btn.dataset.mult);
+          if (state.reviewBase) {
+            document.getElementById('review-grams').value = Math.round(state.reviewBase.estimatedGrams * state.reviewMult);
+          }
+          updateReviewPreview();
+        });
+      });
+
+      document.getElementById('review-grams').addEventListener('input', e => {
+        if (!state.reviewBase) return;
+        const g = Math.max(1, Number(e.target.value) || 1);
+        state.reviewMult = g / state.reviewBase.estimatedGrams;
+        updateReviewPreview();
+      });
+
+      document.getElementById('close-review-btn').addEventListener('click', () => {
+        state.reviewBase = null;
+        document.getElementById('review-card').classList.add('hidden');
+      });
+
+      document.getElementById('confirm-log-btn').addEventListener('click', () => commitReview(false));
+      document.getElementById('log-and-staple-btn').addEventListener('click', () => commitReview(true));
+    });
+  </script>
+</body>
+</html>
